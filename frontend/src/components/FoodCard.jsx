@@ -1,145 +1,184 @@
-import React, { useState } from 'react'
-import { FaLeaf, FaDrumstickBite, FaStar, FaMinus, FaPlus, FaShoppingCart } from "react-icons/fa"
-import { FaRegStar } from "react-icons/fa6"
-import { useDispatch, useSelector } from 'react-redux'
-import { addToCart } from '../redux/userSlice'
+import React, { useState } from "react";
+import { FaLeaf, FaDrumstickBite, FaStar, FaShoppingCart, FaCheck } from "react-icons/fa";
+import { FaRegStar } from "react-icons/fa6";
+import { useDispatch, useSelector } from "react-redux";
+import { addToCart } from "../redux/userSlice";
 
 function FoodCard({ data }) {
+  const [quantity, setQuantity] = useState(1);
 
-  const [quantity, setQuantity] = useState(0)
-  const dispatch = useDispatch()
-  const { cartItems } = useSelector(state => state.user)
+  const dispatch = useDispatch();
+  const { cartItems } = useSelector((state) => state.user);
 
-  if (!data) return null
+  if (!data) return null;
 
-  const isInCart = cartItems.some(i => i.id === data._id)
+  const isInCart = cartItems.some((i) => i.id === data._id);
+
+  // Dynamic calculations for a premium e-commerce feel
+  const basePriceOriginal = Math.round(data.price * 1.35); // Mock original price for discount display
+  const discountPercentage = 25; // Constant standard look discount badge
 
   const renderStars = (rating) => {
     return Array.from({ length: 5 }, (_, i) =>
-      i < Math.round(rating)
-        ? <FaStar key={i} className="text-yellow-500 text-sm" />
-        : <FaRegStar key={i} className="text-yellow-400 text-sm" />
-    )
-  }
+      i < Math.round(rating) ? (
+        <FaStar key={i} className="text-amber-400 text-[11px]" />
+      ) : (
+        <FaRegStar key={i} className="text-slate-300 text-[11px]" />
+      )
+    );
+  };
 
   return (
-    <div className='group relative w-[320px] bg-white rounded-3xl shadow-lg hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 overflow-hidden flex flex-col'>
-
-      {/* Image Section */}
-      <div className='relative h-64 overflow-hidden'>
+    <div className="group relative w-[310px] bg-white rounded-2xl border border-slate-200/80 shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col overflow-hidden">
+      
+      {/* Top Media Anchor Image Box */}
+      <div className="relative h-56 w-full bg-slate-50 overflow-hidden">
         <img
           src={data.image || "/placeholder.jpg"}
           alt={data.name}
-          className='w-full h-full object-cover group-hover:scale-110 transition duration-500'
+          className="w-full h-full object-cover group-hover:scale-105 transition duration-500"
         />
 
-        {/* Top Left Tags */}
-        <div className='absolute top-3 left-3 flex flex-col gap-2'>
-
-          {/* Veg/Non-Veg Badge */}
-          <div className='bg-white px-3 py-1 rounded-full shadow text-xs font-medium flex items-center gap-1'>
-            {data.foodType === "veg"
-              ? <>
-                  <FaLeaf className='text-green-600' />
-                  <span className='text-green-600'>Veg</span>
-                </>
-              : <>
-                  <FaDrumstickBite className='text-red-600' />
-                  <span className='text-red-600'>Non-Veg</span>
-                </>
-            }
+        {/* Dynamic Badges Overlay */}
+        <div className="absolute top-2.5 left-2.5 flex flex-col gap-1.5">
+          {/* Veg/Non-Veg Tag with sleek layout */}
+          <div className="bg-white/95 backdrop-blur-sm px-2.5 py-1 rounded-lg shadow-sm text-[10px] font-black flex items-center gap-1 border border-slate-100">
+            {data.foodType === "veg" ? (
+              <>
+                <FaLeaf className="text-emerald-600" />
+                <span className="text-emerald-600 uppercase tracking-wider">Veg</span>
+              </>
+            ) : (
+              <>
+                <FaDrumstickBite className="text-rose-600" />
+                <span className="text-rose-600 uppercase tracking-wider">Non-Veg</span>
+              </>
+            )}
           </div>
 
-          {/* Best Seller - Only if true */}
+          {/* Bestseller Flipkart Accent */}
           {data.isBestSeller && (
-            <div className='bg-[#ff4d2d] text-white text-xs px-3 py-1 rounded-full shadow font-semibold'>
-              BEST SELLER
+            <div className="bg-amber-400 text-slate-950 text-[9px] px-2.5 py-1 rounded-lg shadow-sm font-black tracking-wider uppercase">
+              Bestseller
             </div>
           )}
-
         </div>
 
-        {/* Rating */}
-        <div className='absolute bottom-3 left-3 bg-green-600 text-white text-sm px-2 py-1 rounded flex items-center gap-1 shadow'>
-          <FaStar size={12} />
-          {data.rating?.average || 4.2}
+        {/* Dynamic Multiplier Top Right Price Bubble */}
+        <div className="absolute top-2.5 right-2.5 bg-slate-900/85 backdrop-blur-sm text-white px-3 py-1 rounded-xl text-xs font-black shadow-md tracking-tight">
+          Total: ₹{data.price * quantity}
         </div>
 
-        {/* Price */}
-        <div className='absolute top-3 right-3 bg-white px-4 py-1 rounded-full text-base font-bold text-[#ff4d2d] shadow'>
-          ₹{data.price}
+        {/* Premium Flipkart Assured Badge Overlaid Bottom Left */}
+        <div className="absolute bottom-2.5 left-2.5 bg-gradient-to-r from-blue-600 to-blue-500 text-white font-black italic text-[10px] px-2 py-0.5 rounded shadow-sm border border-white/60 flex items-center gap-0.5 select-none">
+          <span className="text-amber-400 font-extrabold font-serif">f</span>Assured
         </div>
       </div>
 
-      {/* Content */}
-      <div className='p-5 flex-1 flex flex-col justify-between'>
-
-        <div>
-          <h2 className='font-bold text-gray-800 text-xl truncate'>
+      {/* Product Information Details Panel */}
+      <div className="p-4 flex-1 flex flex-col justify-between space-y-4">
+        
+        <div className="space-y-1">
+          <h2 className="font-black text-slate-900 text-base tracking-tight leading-snug truncate group-hover:text-blue-600 transition-colors" title={data.name}>
             {data.name}
           </h2>
 
-          <div className='flex items-center gap-1 mt-2'>
-            {renderStars(data.rating?.average || 0)}
-            <span className='text-sm text-gray-500'>
-              ({data.rating?.count || 0})
+          {/* Rating system with total reviewers count */}
+          <div className="flex items-center gap-2">
+            <div className="bg-emerald-600 text-white text-[11px] font-extrabold px-1.5 py-0.5 rounded flex items-center gap-0.5 shadow-sm">
+              <span>{data.rating?.average || 4.2}</span>
+              <FaStar size={8} />
+            </div>
+            
+            <div className="flex items-center gap-0.5">
+              {renderStars(data.rating?.average || 4.2)}
+            </div>
+            
+            <span className="text-[11px] text-slate-400 font-bold">
+              ({data.rating?.count || 120})
             </span>
+          </div>
+
+          {/* Premium Flipkart Slashed Price Block */}
+          <div className="flex items-baseline gap-1.5 pt-1">
+            <span className="text-slate-900 text-lg font-black tracking-tight">
+              ₹{data.price}
+            </span>
+            <span className="text-slate-400 text-xs font-semibold line-through">
+              ₹{basePriceOriginal}
+            </span>
+            <span className="text-emerald-500 text-xs font-extrabold tracking-tight">
+              {discountPercentage}% Off
+            </span>
+            <span className="text-[10px] text-slate-400 font-medium ml-0.5">/ Kg</span>
           </div>
         </div>
 
-        {/* Bottom Section */}
-        <div className='mt-5 flex items-center justify-between'>
-
-          {/* Quantity */}
-          <div className='flex items-center bg-gray-100 rounded-full px-4 py-2 gap-4 shadow-sm'>
-            <button
-              onClick={() => quantity > 0 && setQuantity(quantity - 1)}
-              className='text-gray-600 hover:text-black'
+        {/* Quantity Select and Action Triggers */}
+        <div className="flex items-center justify-between gap-3.5 pt-2 border-t border-slate-100">
+          
+          {/* Customized Selection Drops */}
+          <div className="relative flex-1">
+            <select
+              value={quantity}
+              onChange={(e) => setQuantity(Number(e.target.value))}
+              className="w-full bg-slate-50 border border-slate-200 text-slate-800 text-xs font-bold pl-2.5 pr-6 py-2 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 cursor-pointer appearance-none transition-all"
             >
-              <FaMinus size={14} />
-            </button>
-
-            <span className='text-base font-semibold'>
-              {quantity}
-            </span>
-
-            <button
-              onClick={() => setQuantity(quantity + 1)}
-              className='text-gray-600 hover:text-black'
-            >
-              <FaPlus size={14} />
-            </button>
+              {[1, 2, 3, 4, 5, 6, 7].map((num) => (
+                <option key={num} value={num}>
+                  {num} Kg
+                </option>
+              ))}
+            </select>
+            {/* Native Dropdown Chevron Indicator */}
+            <div className="pointer-events-none absolute inset-y-0 right-0 flex items-center px-1.5 text-slate-400">
+              <svg className="fill-current h-3.5 w-3.5" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
+                <path d="M9.293 12.95l.707.707L15.657 8l-1.414-1.414L10 10.828 5.757 6.586 4.343 8z"/>
+              </svg>
+            </div>
           </div>
 
-          {/* Add Button */}
+          {/* Flipkart-inspired Action Add Button */}
           <button
-            className={`flex items-center gap-2 px-6 py-3 rounded-full text-sm font-medium transition-all duration-300 shadow-md
-              ${isInCart
-                ? "bg-gray-900 text-white"
-                : "bg-[#ff4d2d] text-white hover:bg-red-600 hover:scale-105"}`}
+            className={`flex items-center justify-center gap-1.5 px-4.5 py-2 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-300 shadow-md ${
+              isInCart
+                ? "bg-slate-900 text-white shadow-slate-900/10 cursor-default"
+                : "bg-[#ff9f00] hover:bg-[#e68f00] text-slate-950 shadow-orange-300/10 active:scale-95"
+            }`}
             onClick={() => {
-              if (quantity > 0) {
-                dispatch(addToCart({
+              if (isInCart) return;
+              dispatch(
+                addToCart({
                   id: data._id,
                   name: data.name,
-                  price: data.price,
                   image: data.image,
                   shop: data.shop,
+                  foodType: data.foodType,
                   quantity,
-                  foodType: data.foodType
-                }))
-              }
+                  pricePerKg: Number(data.price),
+                  price: Number(data.price) * quantity,
+                })
+              );
             }}
           >
-            <FaShoppingCart size={16} />
-            {isInCart ? "Added" : "Add"}
+            {isInCart ? (
+              <>
+                <FaCheck size={11} />
+                <span>Added</span>
+              </>
+            ) : (
+              <>
+                <FaShoppingCart size={11} />
+                <span>Add to Cart</span>
+              </>
+            )}
           </button>
 
         </div>
 
       </div>
     </div>
-  )
+  );
 }
 
-export default FoodCard
+export default FoodCard;

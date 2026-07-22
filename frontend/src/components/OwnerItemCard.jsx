@@ -1,105 +1,131 @@
-import axios from 'axios';
-import React from 'react'
-import { FaPen, FaTrashAlt, FaStar, FaHeart } from "react-icons/fa";
-import { useNavigate } from 'react-router-dom';
-import { serverUrl } from '../App';
-import { useDispatch } from 'react-redux';
-import { setMyShopData } from '../redux/ownerSlice';
+import axios from "axios";
+import React from "react";
+import { FaPen, FaTrashAlt, FaStar } from "react-icons/fa";
+import { useNavigate } from "react-router-dom";
+import { serverUrl } from "../App";
+import { useDispatch } from "react-redux";
+import { setMyShopData } from "../redux/ownerSlice";
 
 function OwnerItemCard({ data }) {
-
-  const navigate = useNavigate()
-  const dispatch = useDispatch()
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
 
   if (!data) return null;
 
   const handleDelete = async () => {
+    const confirmDelete = window.confirm(
+      "Are you sure you want to delete this item?"
+    );
+
+    if (!confirmDelete) return;
+
     try {
       const result = await axios.get(
         `${serverUrl}/api/item/delete/${data._id}`,
-        { withCredentials: true }
-      )
-      dispatch(setMyShopData(result.data))
+        {
+          withCredentials: true,
+        }
+      );
+
+      dispatch(setMyShopData(result.data));
     } catch (error) {
-      console.log(error)
+      console.log(error);
+      alert("Delete Failed");
     }
-  }
+  };
 
   return (
-    <div className='group relative bg-white rounded-3xl shadow-md hover:shadow-2xl hover:-translate-y-2 transition-all duration-300 overflow-hidden w-full max-w-sm'>
-
-      {/* Best Seller Ribbon */}
-      <div className='absolute top-4 -left-8 rotate-[-45deg] bg-yellow-400 text-xs font-bold px-10 py-1 text-white shadow z-10'>
-        BEST SELLER
-      </div>
+    <div className="bg-white rounded-3xl shadow-lg hover:shadow-2xl transition-all duration-300 overflow-hidden group">
 
       {/* Image */}
-      <div className='relative h-52 overflow-hidden'>
+      <div className="relative h-56 overflow-hidden">
         <img
           src={data.image || "/placeholder.jpg"}
           alt={data.name}
-          className='w-full h-full object-cover group-hover:scale-110 transition duration-500'
+          className="w-full h-full object-cover group-hover:scale-110 duration-500"
         />
 
         {/* Price */}
-        <div className='absolute top-3 right-3 bg-white px-3 py-1 rounded-full text-sm font-bold text-[#ff4d2d] shadow'>
+        <div className="absolute top-3 right-3 bg-orange-600 text-white px-4 py-2 rounded-full font-bold shadow-lg">
           ₹{data.price}
         </div>
 
-        {/* Like Icon */}
-        <div className='absolute bottom-3 right-3 bg-white p-2 rounded-full shadow cursor-pointer hover:text-red-500 transition'>
-          <FaHeart size={14} />
-        </div>
+        {/* Best Seller */}
+        {data.isBestSeller && (
+          <div className="absolute top-3 left-3 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-semibold">
+            BEST SELLER
+          </div>
+        )}
       </div>
 
       {/* Content */}
-      <div className='p-4'>
+      <div className="p-5">
 
-        <div className='flex justify-between items-center'>
-          <h2 className='text-lg font-bold text-gray-800'>
+        <div className="flex justify-between items-center">
+
+          <h2 className="text-xl font-bold text-gray-800">
             {data.name}
           </h2>
 
-          <div className='flex items-center gap-1 bg-green-600 text-white px-2 py-1 rounded text-xs'>
-            <FaStar size={10} />
-            4.3
+          <div className="flex items-center gap-1 bg-green-600 text-white px-2 py-1 rounded-lg text-sm">
+            <FaStar />
+            {data.rating?.average
+              ? data.rating.average.toFixed(1)
+              : "4.5"}
           </div>
+
         </div>
 
-        <p className='text-sm text-gray-500 mt-1'>
-          {data.category} • {data.foodType}
-        </p>
+        {/* Category */}
+        <div className="flex gap-2 mt-3">
+
+          <span className="bg-orange-100 text-orange-700 px-3 py-1 rounded-full text-xs">
+            {data.category}
+          </span>
+
+          <span
+            className={`px-3 py-1 rounded-full text-xs ${
+              data.foodType === "veg"
+                ? "bg-green-100 text-green-700"
+                : "bg-red-100 text-red-700"
+            }`}
+          >
+            {data.foodType}
+          </span>
+
+        </div>
 
         {/* Status */}
-        <div className='mt-2'>
-          <span className='text-xs px-2 py-1 rounded-full bg-green-100 text-green-600'>
-            Active
+        <div className="mt-3">
+          <span className="bg-green-100 text-green-700 px-3 py-1 rounded-full text-xs">
+            Available
           </span>
         </div>
 
         {/* Buttons */}
-        <div className='flex justify-between items-center mt-4'>
+        <div className="flex justify-between mt-6">
 
           <button
             onClick={() => navigate(`/edit-item/${data._id}`)}
-            className='flex items-center gap-2 bg-blue-50 text-blue-600 px-4 py-2 rounded-full text-sm font-medium hover:bg-blue-100 transition'
+            className="flex items-center gap-2 bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg transition"
           >
-            <FaPen size={14} />
+            <FaPen />
             Edit
           </button>
 
           <button
             onClick={handleDelete}
-            className='flex items-center gap-2 bg-red-50 text-red-600 px-4 py-2 rounded-full text-sm font-medium hover:bg-red-100 transition'
+            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded-lg transition"
           >
-            <FaTrashAlt size={14} />
+            <FaTrashAlt />
             Delete
           </button>
 
         </div>
+
       </div>
     </div>
-  )
+  );
 }
 
-export default OwnerItemCard
+export default OwnerItemCard;
