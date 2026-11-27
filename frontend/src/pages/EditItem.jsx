@@ -26,18 +26,18 @@ function EditItem() {
 
     // Fruit Specific Categories aligned with your dashboard theme
     const categories = [
-        "Apple",
-        "Banana",
-        "Mango",
-        "Orange",
-        "Grapes",
-        "Pineapple",
-        "Watermelon",
-        "Papaya",
-        "Pomegranate",
-        "Guava",
-        "Kiwi",
-        "Others"
+        "Floor Tiles",
+    "Wall Tiles",
+    "Vitrified Tiles",
+    "Bathroom Tiles",
+    "Kitchen Tiles",
+    "Parking Tiles",
+    "Granite & Marble",
+    "3D & Elevation Tiles",
+    "Wooden Finish Tiles",
+    "Mosaic Tiles",
+    "Roof & Outdoor Tiles",
+    "Others",
     ];
 
     const handleImage = (e) => {
@@ -118,7 +118,7 @@ function EditItem() {
                         <FiEdit3 size={24} />
                     </div>
                     <h2 className="text-2xl font-black tracking-tight text-slate-900">
-                        Modify <span className="text-amber-500">Fruit Details</span>
+                        Modify <span className="text-amber-500">Tiles Details</span>
                     </h2>
                     <p className="text-xs text-slate-400 mt-1 font-medium">Update prices, types, or listings instantly</p>
                 </div>
@@ -171,7 +171,7 @@ function EditItem() {
                             ) : (
                                 <div className="flex flex-col items-center justify-center pt-4 pb-4 px-4 text-center">
                                     <FiUploadCloud size={26} className="text-slate-400 group-hover:text-amber-500 mb-2 transition-colors" />
-                                    <p className="text-xs font-bold text-slate-600">Click to upload fruit photo</p>
+                                    <p className="text-xs font-bold text-slate-600">Click to upload Tiles photo</p>
                                     <p className="text-[10px] text-slate-400 mt-0.5">Supports PNG, JPG or JPEG formats</p>
                                 </div>
                             )}
@@ -181,7 +181,7 @@ function EditItem() {
                     {/* Pricing Input Field */}
                     <div className="space-y-1.5">
                         <label className='text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5'>
-                            <FiDollarSign size={13} className="text-amber-500" /> Updated Price Per Kg (₹)
+                            <FiDollarSign size={13} className="text-amber-500" /> Updated Price Per Box (₹)
                         </label>
                         <div className="relative">
                             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>

@@ -38,19 +38,30 @@ export const placeOrder = async (req, res) => {
             if (!shop) {
                 return res.status(400).json({ message: "shop not found" })
             }
-            const items = groupItemsByShop[shopId]
-            const subtotal = items.reduce((sum, i) => sum + Number(i.price) * Number(i.quantity), 0)
-            return {
-                shop: shop._id,
-                owner: shop.owner._id,
-                subtotal,
-                shopOrderItems: items.map((i) => ({
-                    item: i.id,
-                    price: i.price,
-                    quantity: i.quantity,
-                    name: i.name
-                }))
-            }
+           
+const items = groupItemsByShop[shopId];
+
+// Cart ke same price calculation ka use karein
+const subtotal = items.reduce((sum, i) => {
+    const unitPrice = Number(i.pricePerKg ?? i.price) || 0;
+    const quantity = Number(i.quantity) || 0;
+
+    return sum + (unitPrice * quantity);
+}, 0);
+
+return {
+    shop: shop._id,
+    owner: shop.owner._id,
+    subtotal,
+
+    shopOrderItems: items.map((i) => ({
+        item: i.id || i._id,
+        price: Number(i.pricePerKg ?? i.price) || 0,
+        quantity: Number(i.quantity) || 0,
+        name: i.name
+    }))
+};
+
         }
         ))
 

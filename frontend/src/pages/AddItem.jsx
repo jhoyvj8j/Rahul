@@ -20,17 +20,17 @@ function AddItem() {
   const [category, setCategory] = useState("");
 
   const categories = [
-    "Apple",
-    "Banana",
-    "Mango",
-    "Orange",
-    "Grapes",
-    "Pineapple",
-    "Watermelon",
-    "Papaya",
-    "Pomegranate",
-    "Guava",
-    "Kiwi",
+   "Floor Tiles",
+    "Wall Tiles",
+    "Vitrified Tiles",
+    "Bathroom Tiles",
+    "Kitchen Tiles",
+    "Parking Tiles",
+    "Granite & Marble",
+    "3D & Elevation Tiles",
+    "Wooden Finish Tiles",
+    "Mosaic Tiles",
+    "Roof & Outdoor Tiles",
     "Others",
   ];
 
@@ -100,7 +100,7 @@ function AddItem() {
             <FiPlusCircle size={28} />
           </div>
           <h2 className="text-2xl font-black tracking-tight text-slate-900">
-            Add Fresh <span className="text-amber-500">Fruit</span>
+            Add Fresh <span className="text-amber-500">Tiles</span>
           </h2>
           <p className="text-xs text-slate-400 mt-1 font-medium">List a new product item in your digital store</p>
         </div>
@@ -111,7 +111,7 @@ function AddItem() {
           {/* Fruit Name Field */}
           <div className="space-y-1.5">
             <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-              <FiTag size={13} className="text-amber-500" /> Fruit Name
+              <FiTag size={13} className="text-amber-500" /> Tiles Name
             </label>
             <input
               type="text"
@@ -166,7 +166,7 @@ function AddItem() {
             {/* Price Field */}
             <div className="space-y-1.5">
               <label className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                <FiDollarSign size={13} className="text-amber-500" /> Price Per Kg (₹)
+                <FiDollarSign size={13} className="text-amber-500" /> Price Per bag (₹)
               </label>
               <div className="relative">
                 <span className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₹</span>

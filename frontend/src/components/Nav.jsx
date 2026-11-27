@@ -9,6 +9,7 @@ import { serverUrl } from '../App';
 import { setSearchItems, setUserData } from '../redux/userSlice';
 import { TbReceipt2 } from "react-icons/tb";
 import { useNavigate } from 'react-router-dom';
+import logoImg from '../assets/soni-logo.png';
 
 function Nav() {
     const { userData, currentCity, cartItems } = useSelector(state => state.user)
@@ -52,14 +53,16 @@ function Nav() {
 
             <div className="w-full h-[76px] flex items-center justify-between gap-4 px-4 md:px-8 fixed top-0 left-0 z-[9999] bg-white/95 backdrop-blur-md border-b border-slate-200/60 shadow-sm transition-all duration-300">
 
-                {/* Brand Logo Section */}
-                <div 
-                    className="flex items-center gap-2 cursor-pointer select-none shrink-0" 
+                {/* Brand Logo */}
+                <div
+                    className="flex items-center cursor-pointer select-none shrink-0"
                     onClick={() => navigate("/")}
                 >
-                    <h1 className="text-2xl font-black tracking-tight text-[#ff4d2d] flex items-center gap-1">
-                        QuickBite<span className="text-blue-600 font-extrabold text-sm">.</span>
-                    </h1>
+                    <img
+                        src={logoImg}
+                        alt="Soni Tiles - Premium Tiles, Premium Living"
+                        className="h-9 sm:h-16 w-auto object-contain"
+                    />
                 </div>
 
                 {/* SEARCH CONTAINER (DESKTOP MODE) */}
@@ -73,7 +76,7 @@ function Nav() {
                             <IoIosSearch size={18} className="text-slate-400" />
                             <input 
                                 type="text" 
-                                placeholder="Search delicious food..." 
+                                placeholder="Search tiles, designs..." 
                                 className="text-xs text-slate-800 font-medium outline-none bg-transparent w-full placeholder-slate-400"
                                 onChange={(e) => setQuery(e.target.value)} 
                                 value={query}
@@ -108,7 +111,7 @@ function Nav() {
                                     onClick={() => navigate("/add-item")}
                                 >
                                     <FaPlus size={13} />
-                                    <span className="hidden sm:inline">Add Food Item</span>
+                                    <span className="hidden sm:inline">Add Tiles Item</span>
                                 </button>
                             )}
                             
@@ -131,7 +134,7 @@ function Nav() {
                                 onClick={() => navigate("/cart")}
                             >
                                 <FiShoppingCart size={20} className="text-slate-700 hover:text-[#ff4d2d] transition-colors" />
-                                {cartItems.length > 0 && (
+                                {cartItems?.length > 0 && (
                                     <span className="absolute -top-1 -right-1 flex h-5 w-5 items-center justify-center rounded-full bg-[#ff4d2d] text-[10px] font-black text-white ring-2 ring-white">
                                         {cartItems.length}
                                     </span>
@@ -206,7 +209,7 @@ function Nav() {
                         <IoIosSearch size={18} className="text-[#ff4d2d]" />
                         <input 
                             type="text" 
-                            placeholder="Search delicious food..." 
+                            placeholder="Search tiles, designs..." 
                             className="text-xs text-slate-800 font-medium outline-none bg-transparent w-full"
                             onChange={(e) => setQuery(e.target.value)} 
                             value={query}
