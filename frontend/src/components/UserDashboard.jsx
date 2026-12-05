@@ -18,7 +18,17 @@ import {
   FaLocationDot,
   FaHouse,
   FaArrowUp,
-  FaTruckFast
+  FaTruckFast,
+  FaInstagram,
+  FaLinkedinIn,
+  FaFacebookF,
+  FaXTwitter,
+  FaXmark,
+  FaGift,
+  FaCopy,
+  FaCheck,
+  FaShareNodes,
+  FaTag
 } from "react-icons/fa6";
 import { FaThLarge, FaGripHorizontal, FaMountain, FaHandshake } from "react-icons/fa";
 import { useSelector } from 'react-redux';
@@ -88,12 +98,66 @@ const FOOTER_POINTS = [
 // Jab tak ye khali hai, footer mein address nahi dikhega.
 const SHOP_ADDRESS = "";
 
+// ---------------- DISCOUNT POPUP SETTINGS ----------------
+// Discount % aur coupon code yahan badlein.
+// Note: ye sirf UI hai. Coupon checkout par lagane ke liye backend mein bhi code chahiye.
+const DISCOUNT_PERCENT = 10;
+const COUPON_CODE = "SONI10";
+const OFFER_DELAY_MS = 2500; // page khulne ke kitni der baad popup aaye
+const OFFER_SEEN_KEY = "soni_offer_seen";
+
+function hasSeenOffer() {
+  try {
+    return window.sessionStorage.getItem(OFFER_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+
+function markOfferSeen() {
+  try {
+    window.sessionStorage.setItem(OFFER_SEEN_KEY, "1");
+  } catch {
+    // storage blocked: popup phir bhi theek se band hoga
+  }
+}
+
+// ---------------- SOCIAL LINKS ----------------
+// Apne asli page ke link yahan daalein.
+const SOCIAL_LINKS = [
+  {
+    name: "Instagram",
+    icon: FaInstagram,
+    href: "https://www.instagram.com/",
+    hover: "hover:bg-gradient-to-br hover:from-[#F58529] hover:via-[#DD2A7B] hover:to-[#8134AF] hover:text-white hover:border-transparent"
+  },
+  {
+    name: "Facebook",
+    icon: FaFacebookF,
+    href: "https://www.facebook.com/",
+    hover: "hover:bg-[#1877F2] hover:text-white hover:border-transparent"
+  },
+  {
+    name: "LinkedIn",
+    icon: FaLinkedinIn,
+    href: "https://www.linkedin.com/",
+    hover: "hover:bg-[#0A66C2] hover:text-white hover:border-transparent"
+  },
+  {
+    name: "X (Twitter)",
+    icon: FaXTwitter,
+    href: "https://x.com/",
+    hover: "hover:bg-black hover:text-white hover:border-transparent"
+  }
+];
+
 function UserDashboard() {
   const { currentCity, shopInMyCity, itemsInMyCity, searchItems } = useSelector(state => state.user);
   const cateScrollRef = useRef(null);
   const shopScrollRef = useRef(null);
   const collectionRef = useRef(null);
   const showroomsRef = useRef(null);
+  const copyTimerRef = useRef(null);
   const navigate = useNavigate();
 
   const cityName = currentCity || "Madhyamgram";
@@ -109,6 +173,11 @@ function UserDashboard() {
   const [slideIndex, setSlideIndex] = useState(0);
   const [sliderPaused, setSliderPaused] = useState(false);
   const [flippedTrust, setFlippedTrust] = useState({});
+
+  // UI only state: discount popup and social bar
+  const [offerOpen, setOfferOpen] = useState(false);
+  const [couponCopied, setCouponCopied] = useState(false);
+  const [socialOpen, setSocialOpen] = useState(false);
 
   const handleFilterByCategory = (category) => {
     setActiveCategory(category);
@@ -202,6 +271,38 @@ function UserDashboard() {
     return () => clearInterval(interval);
   }, [sliderPaused]);
 
+  // Discount popup: ek session mein ek baar apne aap khulega
+  useEffect(() => {
+    if (hasSeenOffer()) return undefined;
+    const timer = setTimeout(() => setOfferOpen(true), OFFER_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Popup khula ho to: Esc se band, aur peeche ka page scroll na ho
+  useEffect(() => {
+    if (!offerOpen) return undefined;
+    const handleKey = (e) => {
+      if (e.key === "Escape") {
+        setOfferOpen(false);
+        markOfferSeen();
+      }
+    };
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("keydown", handleKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [offerOpen]);
+
+  // Copy timer cleanup on unmount
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+    };
+  }, []);
+
   const goToSlide = (dir) => {
     setSlideIndex((prev) => (prev + dir + slides.length) % slides.length);
   };
@@ -224,6 +325,49 @@ function UserDashboard() {
     }
   };
 
+  const closeOffer = () => {
+    setOfferOpen(false);
+    markOfferSeen();
+  };
+
+  const shopFromOffer = () => {
+    closeOffer();
+    // body scroll unlock hone ke baad scroll karein
+    setTimeout(scrollToCollection, 80);
+  };
+
+  const copyCoupon = async () => {
+    let copied = false;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(COUPON_CODE);
+        copied = true;
+      }
+    } catch {
+      copied = false;
+    }
+    if (!copied) {
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = COUPON_CODE;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(ta);
+      } catch {
+        copied = false;
+      }
+    }
+    if (copied) {
+      setCouponCopied(true);
+      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
+      copyTimerRef.current = setTimeout(() => setCouponCopied(false), 2000);
+    }
+  };
+
   const toggleTrust = (idx) => setFlippedTrust((prev) => ({ ...prev, [idx]: !prev[idx] }));
   const setTrust = (idx, value) => setFlippedTrust((prev) => ({ ...prev, [idx]: value }));
 
@@ -242,6 +386,155 @@ function UserDashboard() {
   return (
     <div className="w-full min-h-screen flex flex-col items-center bg-[#FAF8F4] text-[#1A1B1F] overflow-x-hidden selection:bg-[#D4A840]/30">
       <Nav />
+
+      {/* LEFT SIDE SOCIAL BAR (desktop: hamesha dikhe, mobile: share button se khule) */}
+      <div className="fixed left-0 top-1/2 -translate-y-1/2 z-40 flex flex-col items-start">
+        <button
+          type="button"
+          onClick={() => setSocialOpen((prev) => !prev)}
+          aria-expanded={socialOpen}
+          aria-label={socialOpen ? "Hide social links" : "Show social links"}
+          className="md:hidden bg-[#1A1B1F] text-[#D4A840] p-3 rounded-r-lg shadow-lg border border-l-0 border-[#B8862B]/60 active:scale-95 transition-all cursor-pointer"
+        >
+          {socialOpen ? <FaXmark size={16} /> : <FaShareNodes size={16} />}
+        </button>
+
+        <ul
+          className={`${socialOpen ? "flex" : "hidden"} md:flex flex-col gap-2 mt-2 md:mt-0 bg-white/90 backdrop-blur border border-l-0 border-[#E8D9B5] rounded-r-xl p-2 shadow-lg`}
+        >
+          <li className="hidden md:flex justify-center pb-1 mb-1 border-b border-[#E8D9B5]">
+            <FaShareNodes size={12} className="text-[#B8862B]" />
+          </li>
+          {SOCIAL_LINKS.map((social) => {
+            const SocialIcon = social.icon;
+            return (
+              <li key={social.name}>
+                <a
+                  href={social.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Soni Tiles on ${social.name}`}
+                  className={`group relative flex items-center justify-center w-10 h-10 rounded-full border border-[#E8D9B5] bg-[#FAF8F4] text-[#1A1B1F] transition-all duration-200 hover:scale-110 hover:translate-x-1 hover:shadow-md ${social.hover}`}
+                >
+                  <SocialIcon size={16} />
+                  <span className="pointer-events-none absolute left-full ml-3 whitespace-nowrap rounded-md bg-[#1A1B1F] text-[#D4A840] text-xs font-bold px-2.5 py-1 shadow-md opacity-0 -translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 group-focus-visible:opacity-100 group-focus-visible:translate-x-0 transition-all duration-200">
+                    {social.name}
+                  </span>
+                </a>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+
+      {/* FLOATING OFFER BUTTON (popup band hone ke baad dobara kholne ke liye) */}
+      <button
+        type="button"
+        onClick={() => setOfferOpen(true)}
+        tabIndex={offerOpen ? -1 : 0}
+        aria-label={`Open ${DISCOUNT_PERCENT}% discount offer`}
+        className={`fixed bottom-5 right-5 z-40 inline-flex items-center gap-2 pl-3 pr-4 py-2.5 rounded-full bg-gradient-to-r from-[#B8862B] to-[#D4A840] text-[#1A1B1F] text-sm font-extrabold shadow-xl border border-[#1A1B1F]/10 hover:-translate-y-0.5 hover:shadow-2xl active:scale-95 transition-all duration-300 cursor-pointer ${
+          offerOpen ? "opacity-0 scale-75 pointer-events-none" : "opacity-100 scale-100"
+        }`}
+      >
+        <span className="relative flex h-2.5 w-2.5">
+          <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#1A1B1F] opacity-60"></span>
+          <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-[#1A1B1F]"></span>
+        </span>
+        <FaGift size={14} />
+        {DISCOUNT_PERCENT}% OFF
+      </button>
+
+      {/* DISCOUNT POPUP */}
+      <div
+        className={`fixed inset-0 z-[60] flex items-center justify-center p-4 transition-opacity duration-300 ${
+          offerOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
+        }`}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="offer-title"
+        aria-hidden={!offerOpen}
+      >
+        {/* Backdrop: click karne par band */}
+        <div className="absolute inset-0 bg-[#1A1B1F]/70 backdrop-blur-sm" onClick={closeOffer} />
+
+        <div
+          className={`relative w-full max-w-md rounded-2xl overflow-hidden bg-[#FAF8F4] border-2 border-[#B8862B] shadow-2xl transition-all duration-300 ${
+            offerOpen ? "scale-100 translate-y-0" : "scale-90 translate-y-4"
+          }`}
+        >
+          <button
+            type="button"
+            onClick={closeOffer}
+            aria-label="Close offer"
+            className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/15 hover:bg-white/30 text-white flex items-center justify-center transition-all hover:rotate-90 cursor-pointer"
+          >
+            <FaXmark size={15} />
+          </button>
+
+          {/* Top: charcoal + gold band */}
+          <div className="relative bg-gradient-to-br from-[#1A1B1F] via-[#26272C] to-[#B8862B] px-6 pt-8 pb-7 text-center overflow-hidden">
+            <div className="absolute -top-6 -left-6 w-28 h-28 opacity-15 pointer-events-none">
+              <svg viewBox="0 0 100 100" fill="currentColor" className="w-full h-full text-[#D4A840]">
+                <rect x="10" y="10" width="35" height="35" rx="3" />
+                <rect x="55" y="10" width="35" height="35" rx="3" />
+                <rect x="10" y="55" width="35" height="35" rx="3" />
+                <rect x="55" y="55" width="35" height="35" rx="3" />
+              </svg>
+            </div>
+
+            <span className="relative mx-auto mb-3 w-14 h-14 rounded-full bg-[#D4A840] text-[#1A1B1F] flex items-center justify-center shadow-lg animate-bounce">
+              <FaGift size={24} />
+            </span>
+            <p className="relative text-xs font-bold uppercase tracking-widest text-[#E8D9B5]">
+              Limited time offer
+            </p>
+            <h2 id="offer-title" className="relative mt-1 text-5xl font-extrabold tracking-tight text-white">
+              {DISCOUNT_PERCENT}% <span className="text-[#D4A840]">OFF</span>
+            </h2>
+            <p className="relative mt-2 text-sm text-[#E8D9B5]">
+              on your first tile order in {cityName}
+            </p>
+          </div>
+
+          {/* Bottom: coupon + buttons */}
+          <div className="px-6 py-6 flex flex-col gap-4">
+            <div className="flex items-center gap-2 rounded-lg border-2 border-dashed border-[#B8862B] bg-white p-2 pl-3">
+              <FaTag className="text-[#B8862B] flex-shrink-0" size={14} />
+              <span className="flex-1 font-mono text-lg font-extrabold tracking-widest text-[#1A1B1F]">
+                {COUPON_CODE}
+              </span>
+              <button
+                type="button"
+                onClick={copyCoupon}
+                className={`inline-flex items-center gap-1.5 px-3 py-2 rounded-md text-xs font-extrabold transition-all active:scale-95 cursor-pointer ${
+                  couponCopied
+                    ? "bg-green-600 text-white"
+                    : "bg-[#1A1B1F] text-[#D4A840] hover:bg-black"
+                }`}
+              >
+                {couponCopied ? <FaCheck size={11} /> : <FaCopy size={11} />}
+                {couponCopied ? "Copied" : "Copy"}
+              </button>
+            </div>
+
+            <button
+              type="button"
+              onClick={shopFromOffer}
+              className="w-full bg-gradient-to-r from-[#B8862B] to-[#D4A840] hover:from-[#D4A840] hover:to-[#B8862B] text-[#1A1B1F] py-3 rounded-md text-sm font-extrabold shadow-md active:scale-95 transition-all cursor-pointer"
+            >
+              Shop tiles now
+            </button>
+            <button
+              type="button"
+              onClick={closeOffer}
+              className="text-xs font-semibold text-slate-500 hover:text-[#B8862B] transition-colors cursor-pointer"
+            >
+              No thanks, maybe later
+            </button>
+          </div>
+        </div>
+      </div>
 
       {/* 1. CATEGORY STRIP (Flipkart style, right under the navbar) */}
       {categories && categories.length > 0 && (
@@ -379,13 +672,22 @@ function UserDashboard() {
                   <p className="text-[#E8D9B5] text-sm max-w-md leading-relaxed">
                     {slide.text}
                   </p>
-                  <button
-                    type="button"
-                    onClick={scrollToCollection}
-                    className="mt-1 w-fit bg-gradient-to-r from-[#B8862B] to-[#D4A840] hover:from-[#D4A840] hover:to-[#B8862B] text-[#1A1B1F] px-6 py-2.5 rounded-md text-sm font-extrabold shadow-md active:scale-95 transition-all cursor-pointer"
-                  >
-                    Browse tiles
-                  </button>
+                  <div className="flex flex-wrap items-center gap-3 mt-1">
+                    <button
+                      type="button"
+                      onClick={scrollToCollection}
+                      className="w-fit bg-gradient-to-r from-[#B8862B] to-[#D4A840] hover:from-[#D4A840] hover:to-[#B8862B] text-[#1A1B1F] px-6 py-2.5 rounded-md text-sm font-extrabold shadow-md active:scale-95 transition-all cursor-pointer"
+                    >
+                      Browse tiles
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setOfferOpen(true)}
+                      className="w-fit inline-flex items-center gap-1.5 border border-[#D4A840]/70 text-[#E8D9B5] hover:bg-[#D4A840] hover:text-[#1A1B1F] px-4 py-2.5 rounded-md text-sm font-bold active:scale-95 transition-all cursor-pointer"
+                    >
+                      <FaTag size={12} /> Get {DISCOUNT_PERCENT}% off
+                    </button>
+                  </div>
                 </div>
               </div>
             ))}
@@ -694,6 +996,26 @@ function UserDashboard() {
               <p className="text-xs font-semibold text-[#D4A840] flex items-center gap-1.5">
                 <FaLocationDot size={11} /> Serving {cityName}
               </p>
+
+              {/* Footer social icons */}
+              <div className="flex items-center gap-2 pt-1">
+                {SOCIAL_LINKS.map((social) => {
+                  const SocialIcon = social.icon;
+                  return (
+                    <a
+                      key={social.name}
+                      href={social.href}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Soni Tiles on ${social.name}`}
+                      title={social.name}
+                      className={`w-9 h-9 rounded-full border border-[#D4A840]/40 bg-[#D4A840]/10 text-[#D4A840] flex items-center justify-center transition-all duration-200 hover:-translate-y-1 ${social.hover}`}
+                    >
+                      <SocialIcon size={14} />
+                    </a>
+                  );
+                })}
+              </div>
             </div>
 
             {/* Quick links */}
@@ -707,7 +1029,7 @@ function UserDashboard() {
                   <button
                     type="button"
                     onClick={scrollToCollection}
-                    className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] hover:translate-x-1 transition-all cursor-pointer"
                   >
                     <FaChevronRight size={9} /> Tile Collection
                   </button>
@@ -716,7 +1038,7 @@ function UserDashboard() {
                   <button
                     type="button"
                     onClick={scrollToShowrooms}
-                    className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] hover:translate-x-1 transition-all cursor-pointer"
                   >
                     <FaChevronRight size={9} /> Top Showrooms
                   </button>
@@ -724,8 +1046,17 @@ function UserDashboard() {
                 <li>
                   <button
                     type="button"
+                    onClick={() => setOfferOpen(true)}
+                    className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] hover:translate-x-1 transition-all cursor-pointer"
+                  >
+                    <FaChevronRight size={9} /> {DISCOUNT_PERCENT}% Off Offer
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
                     onClick={scrollToTop}
-                    className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] hover:translate-x-1 transition-all cursor-pointer"
                   >
                     <FaChevronRight size={9} /> Back to Top
                   </button>
@@ -749,7 +1080,7 @@ function UserDashboard() {
                           handleFilterByCategory(name);
                           scrollToCollection();
                         }}
-                        className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 text-[#E8D9B5]/80 hover:text-[#D4A840] hover:translate-x-1 transition-all cursor-pointer"
                       >
                         <FaChevronRight size={9} /> {name}
                       </button>
