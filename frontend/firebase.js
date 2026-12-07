@@ -7,11 +7,11 @@ import { getAuth } from "firebase/auth";
 // Your web app's Firebase configuration
 const firebaseConfig = {
   apiKey:import.meta.env.VITE_FIREBASE_APIKEY,
-  authDomain: "vingo-food-delivery.firebaseapp.com",
-  projectId: "vingo-food-delivery",
-  storageBucket: "vingo-food-delivery.firebasestorage.app",
-  messagingSenderId: "693314883513",
-  appId: "1:693314883513:web:4840c943ecf3fb61a33068"
+  authDomain: "soni-tiles-shop.firebaseapp.com",
+  projectId: "soni-tiles-shop",
+  storageBucket: "soni-tiles-shop.firebasestorage.app",
+  messagingSenderId: "552541177697",
+  appId: "1:552541177697:web:241fb0b0f03f4ac89e2720"
 };
 
 // Initialize Firebase
